@@ -1,20 +1,26 @@
 # T.O.R.V.I.S
 
-Holographic AI companion for Android, with a Chromebook web-console foundation.
+Native Android AI companion intended to run on both the Android phone and a Chromebook that supports Google Play.
 
-## Build the Android APK
-1. Open the Actions tab.
-2. Run Build Android APK, or push a commit to main.
-3. Open the completed workflow run and download the torvis-debug-apk artifact.
-4. Extract the ZIP and install app-debug.apk on your Android phone.
+## Install on both devices
+1. Open the repository's **Actions** tab.
+2. Open the latest successful **Build Android APK** workflow.
+3. Download the `torvis-debug-apk` artifact and extract it.
+4. Install `app-debug.apk` on the itel A70 and on the Chromebook from Google Play's supported Android-app installation flow. The Chromebook must allow installing this APK; Play Store availability alone does not guarantee every sideloaded APK is accepted.
 
-## Included in this build
-- Native Android chat interface with a holographic orb.
-- Voice input and spoken responses (device speech services required).
-- Groq and Gemini provider selection; API keys are entered locally and never committed.
-- Launch selected installed apps and prepare SMS drafts for user review.
+The app is configured as a resizable Android activity and does not require a touchscreen, making the same build eligible for Chromebook use. Microphone features still require a working microphone and permission.
 
-## Honest scope
-This is an initial functional Android AI companion build, not the complete always-on cross-device system. It does not provide PSTN phone calls, unattended Chromebook control, or background operation while the Chromebook is asleep/off. A secure relay/backend and a separately installed Chromebook agent are still required for live phone-to-Chromebook sessions.
+## Current Android app features
+- Native holographic-core interface.
+- Gemini and Groq text chat (API key entered locally on each device).
+- Speech input and spoken AI replies (Android speech services required).
+- Launch installed Android apps.
+- Prepare SMS drafts for review in the phone's messaging app.
 
-Never commit API keys, passwords, or private tokens.
+## Cross-device calling status
+The custom signaling relay source is in `signaling/`. It is not yet deployed or connected to the Android app. Native in-app WebRTC audio calling, QR/code pairing UI, incoming-call notifications, and remote Chromebook control are **not implemented yet**. Do not treat the signaling source or current APK as a finished calling system.
+
+A connected WebRTC call needs an active companion app on both devices, deployed signaling, audio permissions, and sometimes a TURN relay. Reliable incoming calls when the Android app is closed also need push notifications and a backend that sends them. Chromebook control must remain permission-gated.
+
+## Security
+Never commit API keys, passwords, Cloudflare credentials, or private tokens. Pairing must be authenticated and confirmed on both devices before production use.
