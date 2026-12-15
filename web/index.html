@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b16"><link rel="manifest" href="./manifest.webmanifest">
+<title>T.O.R.V.I.S — Chromebook Console</title>
+<style>
+:root{color-scheme:dark;--bg:#080b16;--panel:#11182a;--line:#273450;--cyan:#65eaff;--muted:#91a3bf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#183b59 0,transparent 48%),var(--bg);color:#eef7ff;font:15px Inter,system-ui,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px max(20px,calc((100vw - 1100px)/2));border-bottom:1px solid #23324a}
+.brand{letter-spacing:.22em;font-weight:800;color:var(--cyan)}.status{font-size:12px;color:#ffcf70}
+main{max-width:1100px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+.panel{background:linear-gradient(145deg,#141d31ee,#0d1322ee);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 15px 50px #0005}
+h1{font-size:clamp(25px,4vw,38px);margin:4px 0 8px}h2{font-size:16px;margin:0 0 16px;letter-spacing:.08em;text-transform:uppercase;color:#ccecff}
+p,.muted{color:var(--muted);line-height:1.55}.orb{width:150px;height:150px;margin:18px auto;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff 0,#a7f5ff 4%,#32d9ff 13%,#146ca8 34%,#09162c 67%);box-shadow:0 0 24px #39dfff,0 0 75px #1479bf88,inset 0 0 28px #c9ffff;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.045);box-shadow:0 0 35px #39dfff,0 0 100px #1479bfaa,inset 0 0 30px #c9ffff}}
+button,input,textarea{font:inherit;border-radius:11px;border:1px solid #344763;background:#0b1221;color:#eef7ff;padding:12px}
+button{cursor:pointer;background:#12334a;border-color:#28718b}button:hover{filter:brightness(1.2)}button.secondary{background:#151e30;border-color:#344763}
+.controls{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}.wide{width:100%;margin-top:9px}textarea{width:100%;min-height:82px;resize:vertical}.row{display:flex;gap:8px}.row input{min-width:0;flex:1}
+#log{height:160px;overflow:auto;background:#080e1b;border:1px solid #25344c;border-radius:12px;padding:12px;color:#b8cbe3;font-size:13px;white-space:pre-wrap}
+.task{padding:12px;border:1px solid #2b3c55;border-radius:12px;margin:9px 0;display:flex;justify-content:space-between;gap:10px}.task small{display:block;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill{font-size:11px;color:#ffcf70;border:1px solid #7a6030;border-radius:30px;padding:4px 8px}
+footer{max-width:1100px;margin:0 auto;padding:0 20px 35px;color:#71839e;font-size:12px}
+@media(max-width:760px){main{grid-template-columns:1fr}.orb{width:125px;height:125px}}
+</style></head>
+<body>
+<header><div class="brand">T.O.R.V.I.S</div><div class="status" id="connection">● LOCAL CONSOLE · NOT PAIRED</div></header>
+<main>
+<section class="panel">
+<div class="muted">CHROMEBOOK COMMAND CENTER</div><h1>Good evening.</h1><p>Voice console and task board for your Chromebook. Keep this page open while using it.</p>
+<div class="orb" aria-label="Holographic orb"></div>
+<div class="controls"><button id="listen">🎙 Start voice</button><button class="secondary" id="stop">Stop listening</button></div>
+<p id="heard" class="muted" style="text-align:center">Voice input is idle.</p>
+<h2>Talk to T.O.R.V.I.S</h2><textarea id="prompt" placeholder="Type a command or ask a question…"></textarea><button class="wide" id="send">Submit command</button>
+<h2 style="margin-top:20px">Activity</h2><div id="log">Console ready. Browser permissions may be required for microphone and speech.</div>
+</section>
+<aside class="panel">
+<h2>Project execution board</h2><p>Track work items and update their status. This local board does not yet execute code on your Chromebook.</p>
+<div class="row"><input id="taskInput" placeholder="Add a project task"><button id="addTask">Add</button></div><div id="tasks"></div>
+<h2 style="margin-top:24px">Phone link & live call</h2><span class="pill">SIGNALING SERVER REQUIRED</span>
+<p>WebRTC calling needs a secure signaling service and both devices online. No server credentials are configured in this repository, so calls are not active yet.</p>
+<div class="grid2"><input id="room" placeholder="Pairing room"><button id="pair">Connect</button></div>
+<div class="row" style="margin-top:9px"><button class="secondary" id="call" disabled>Start live call</button><button class="secondary" id="hangup" disabled>Hang up</button></div>
+<p id="callState" class="muted">Not connected. Add a secure signaling endpoint in a future backend deployment.</p>
+<h2 style="margin-top:24px">Browser actions</h2><p>Allowed here: speak responses, open a URL after your click, and manage this page's task list. ChromeOS system-wide remote control is not exposed to ordinary web pages.</p>
+<button class="wide secondary" id="openHelp">Open ChromeOS help</button>
+</aside>
+</main>
+<footer>Privacy: tasks are stored in this browser only. No API keys are requested or transmitted by this dashboard. This page cannot run while the Chromebook is asleep or shut down.</footer>
+<script>
+const $=id=>document.getElementById(id);const log=m=>{$('log').textContent+='\n'+new Date().toLocaleTimeString()+' — '+m;$('log').scrollTop=$('log').scrollHeight};
+function speak(t){if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}
+function handle(t){const s=t.trim();if(!s)return;log('You: '+s);const low=s.toLowerCase();let reply='I heard: '+s+'. This console can handle browser-safe actions; full AI project execution needs the secure agent service.';if(low.includes('open youtube')){window.open('https://youtube.com','_blank','noopener');reply='Opening YouTube in a new tab.'}else if(low.includes('time'))reply='The time is '+new Date().toLocaleTimeString()+'.';else if(low.includes('status'))reply='The Chromebook console page is active. Phone link and remote system control are not connected.';log('T.O.R.V.I.S: '+reply);speak(reply)}
+$('send').onclick=()=>{handle($('prompt').value);$('prompt').value=''};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec;
+if(SR){rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.onresult=e=>{$('heard').textContent='Heard: '+e.results[0][0].transcript;handle(e.results[0][0].transcript)};rec.onerror=e=>log('Speech error: '+e.error);rec.onend=()=>log('Voice capture ended')}else $('heard').textContent='Speech recognition is not supported in this browser. You can still type commands.';
+$('listen').onclick=()=>{if(rec){rec.start();$('heard').textContent='Listening…'}else log('Speech recognition unavailable')};$('stop').onclick=()=>rec&&rec.stop();
+let tasks=JSON.parse(localStorage.getItem('torvis-tasks')||'[]');function render(){ $('tasks').innerHTML='';tasks.forEach((t,i)=>{const d=document.createElement('div');d.className='task';const left=document.createElement('div');const title=document.createElement('strong');title.textContent=t.name;const small=document.createElement('small');small.textContent=t.done?'Completed':'Queued — manual execution';left.append(title,small);const b=document.createElement('button');b.className='secondary';b.textContent=t.done?'Undo':'Done';b.onclick=()=>{tasks[i].done=!tasks[i].done;save()};d.append(left,b);$('tasks').append(d)})}
+function save(){localStorage.setItem('torvis-tasks',JSON.stringify(tasks));render()}
+$('addTask').onclick=()=>{const v=$('taskInput').value.trim();if(v){tasks.push({name:v,done:false});$('taskInput').value='';save();log('Task added: '+v)}};
+$('pair').onclick=()=>{log('Pairing unavailable: no signaling endpoint configured. Room: '+$('room').value);$('callState').textContent='No signaling server configured; devices cannot establish a live call.'};
+$('openHelp').onclick=()=>window.open('https://support.google.com/chromebook/','_blank','noopener');
+render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>log('Offline cache unavailable: '+e.message));
+</script></body></html>
