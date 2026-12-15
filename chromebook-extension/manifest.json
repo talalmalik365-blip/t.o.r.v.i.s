@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "T.O.R.V.I.S Chromebook Agent",
+  "version": "0.2.0",
+  "description": "User-approved browser assistant, tab control and task progress bridge.",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open T.O.R.V.I.S"
+  },
+  "side_panel": {
+    "default_path": "dashboard.html"
+  },
+  "icons": {}
+}
