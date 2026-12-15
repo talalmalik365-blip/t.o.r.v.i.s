@@ -1,0 +1,25 @@
+name: Package Chromebook Site for Netlify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "chromebook/**"
+      - ".github/workflows/package-netlify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package Netlify site
+        uses: actions/upload-artifact@v4
+        with:
+          name: torvis-netlify-site
+          path: chromebook/
+          if-no-files-found: error
+          retention-days: 7
