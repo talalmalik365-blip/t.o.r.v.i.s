@@ -5,6 +5,10 @@ T.O.R.V.I.S uses two different clients:
 - **Chromebook:** browser-based web app in the `chromebook/` folder. No APK sideload or ChromeOS Developer Mode is needed.
 - **Android phone (itel A70):** native Android APK built from `app/`.
 
+## Product roadmap
+
+The full **Maximum Personal AI OS** scope, feature ideas, privacy requirements, and phased delivery plan are documented in [ROADMAP.md](ROADMAP.md). Planned features are not considered implemented until their real integrations are tested end-to-end.
+
 ## Chromebook browser app
 
 A GitHub Actions workflow in `.github/workflows/deploy-chromebook.yml` publishes the contents of `chromebook/` to GitHub Pages whenever that folder changes.
