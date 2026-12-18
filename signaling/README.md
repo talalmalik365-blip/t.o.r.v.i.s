@@ -5,7 +5,7 @@ Cloudflare Workers + Durable Objects signaling backend for T.O.R.V.I.S device pa
 ## Current API
 
 - `GET /health` — health check.
-- `POST /v1/rooms` — creates a 10-minute pairing room and returns a six-character code plus a one-time host token.
+- `POST /v1/rooms` — creates a 10-minute pairing room and returns a six-character code plus a temporary host token.
 - `GET /v1/rooms/:code/ws?role=host&token=...` — authenticated host WebSocket.
 - `GET /v1/rooms/:code/ws?role=guest` — second-device WebSocket after the host has connected.
 
@@ -13,7 +13,7 @@ WebSocket messages must be JSON with a supported `type`: `offer`, `answer`, `ice
 
 ## Security behavior
 
-- Host authorization uses a cryptographically random, one-time room secret; only its SHA-256 hash is stored.
+- Host authorization uses a cryptographically random room secret; only its SHA-256 hash is stored.
 - Pairing-room identifiers are short-lived and a guest cannot connect before the authenticated host.
 - Room creation is rate-limited to five attempts per source IP per ten-minute window.
 - WebSocket connections use Durable Object Hibernation; per-connection role metadata is stored in WebSocket attachments.
@@ -26,7 +26,7 @@ This is a signaling foundation, not a complete production calling feature. The A
 
 1. Create a Cloudflare account.
 2. From this directory in a trusted development environment, run `npx wrangler login`.
-3. Set the production origin allowlist, for example: `npx wrangler secret put ALLOWED_ORIGINS` is not suitable for a plain non-secret variable; configure it as a Worker variable in the Cloudflare dashboard or Wrangler vars.
+3. Set the production origin allowlist as a Worker variable named `ALLOWED_ORIGINS` in the Cloudflare dashboard or Wrangler configuration.
 4. Run `npx wrangler deploy`.
 5. Configure the deployed HTTPS Worker URL in both app clients; WebSocket connections use `wss://`.
 
